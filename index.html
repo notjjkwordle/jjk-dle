@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JJK-dle</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: system-ui, -apple-system, sans-serif;
+    background: #12121c; color: #eee; min-height: 100vh;
+  }
+  header { text-align: center; padding: 24px 16px 8px; }
+  h1 { margin: 0; font-size: 2rem; color: #7c9cff; letter-spacing: 1px; }
+  .subtitle { color: #999; margin-top: 6px; font-size: 0.95rem; }
+  .container { max-width: 900px; margin: 0 auto; padding: 16px; }
+  .guess-form { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  input[type="text"] {
+    flex: 1; min-width: 220px; max-width: 360px; padding: 12px 14px;
+    border-radius: 8px; border: 1px solid #333; background: #1e1e2e; color: #eee; font-size: 1rem;
+  }
+  button {
+    padding: 12px 20px; border: none; border-radius: 8px; background: #7c9cff;
+    color: #0b0b14; font-weight: 600; cursor: pointer; font-size: 1rem;
+  }
+  button:hover { background: #9bb3ff; }
+  button.secondary { background: #2a2a3d; color: #ddd; }
+  button.secondary:hover { background: #363650; }
+  .message { text-align: center; min-height: 24px; margin: 12px 0; color: #ffb3b3; }
+  .win { text-align: center; font-size: 1.2rem; color: #7dff9b; margin: 12px 0; }
+  .legend { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; font-size: 0.85rem; color: #bbb; margin: 8px 0 16px; }
+  .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
+  .grid-head, .row {
+    display: grid; grid-template-columns: 1.6fr repeat(5, 1fr); gap: 6px; margin-bottom: 6px;
+  }
+  .grid-head div {
+    font-size: 0.75rem; text-transform: uppercase; color: #888; text-align: center; letter-spacing: 0.5px;
+  }
+  .name-cell {
+    display: flex; align-items: center; justify-content: center; padding: 10px 6px;
+    border-radius: 6px; background: #1e1e2e; font-weight: 600; font-size: 0.9rem; text-align: center;
+  }
+  .cell {
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    min-height: 56px; padding: 6px; border-radius: 6px; font-size: 0.85rem; font-weight: 600; color: #0b0b14;
+  }
+  .green { background: #3fbf6a; }
+  .yellow { background: #e8c547; }
+  .red { background: #d9534f; color: #fff; }
+  .arrow { font-size: 1.1rem; margin-left: 4px; }
+  .stats { text-align: center; color: #888; font-size: 0.9rem; margin: 16px 0; }
+  .controls { display: flex; justify-content: center; gap: 8px; margin: 12px 0 24px; }
+  @media (max-width: 640px) {
+    .grid-head, .row { grid-template-columns: 1.3fr repeat(5, 1fr); gap: 4px; }
+    .cell, .name-cell { font-size: 0.72rem; min-height: 48px; }
+    .grid-head div { font-size: 0.6rem; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>JJK-dle</h1>
+  <div class="subtitle">Guess the hidden Jujutsu Kaisen character in as few tries as possible.</div>
+</header>
+
+<div class="container">
+  <div class="legend">
+    <span><span class="swatch green"></span>Match</span>
+    <span><span class="swatch yellow"></span>Close / connected</span>
+    <span><span class="swatch red"></span>No match</span>
+    <span>↑ / ↓ on Grade: the answer is higher / lower</span>
+  </div>
+
+  <form class="guess-form" id="guessForm" autocomplete="off">
+    <input type="text" id="guessInput" list="characterList" placeholder="Type a character name..." required>
+    <datalist id="characterList"></datalist>
+    <button type="submit">Guess</button>
+  </form>
+
+  <div class="message" id="message"></div>
+  <div class="win" id="winMessage"></div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="grid-head">
+    <div>Character</div>
+    <div>Gender</div>
+    <div>Affiliation</div>
+    <div>Role</div>
+    <div>Grade</div>
+    <div>Status</div>
+  </div>
+  <div id="rows"></div>
+
+  <div class="controls">
+    <button type="button" class="secondary" id="newGame">New Game</button>
+  </div>
+</div>
+
+<script>
+// ---------- Character data ----------
+// affiliation: "Tokyo", "Kyoto", "Curses", or "Independent"
+// formerSchool: a school the character once attended (used for yellow "connected" matches)
+// role: array of "Sorcerer", "Curse", "Cursed Corpse", "Non-sorcerer"
+// grade: "Grade 2", "Grade 1", "Special Grade", or null (no grade)
+// status: "Alive" or "Dead"
+// Verify individual grades and statuses against the JJK wiki before publishing.
+const CHARACTERS = [
+  { name: "Yuji Itadori",    gender: "Male",   affiliation: "Tokyo",       formerSchool: null,    role: ["Sorcerer"],          grade: "Grade 1",       status: "Alive" },
+  { name: "Megumi Fushiguro",gender: "Male",   affiliation: "Tokyo",       formerSchool: null,    role: ["Sorcerer"],          grade: "Grade 1",       status: "Dead" },
+  { name: "Nobara Kugisaki", gender: "Female", affiliation: "Tokyo",       formerSchool: null,    role: ["Sorcerer"],          grade: "Grade 1",       status: "Alive" },
+  { name: "Maki Zenin",      gender: "Female", affiliation: "Tokyo",       formerSchool: null,    role: ["Sorcerer"],          grade: "Grade 1",       status: "Alive" },
+  { name: "Toge Inumaki",    gender: "Male",   affiliation: "Tokyo",       formerSchool: null,    role: ["Sorcerer"],          grade: "Grade 1",       status: "Alive" },
+  { name: "Panda",           gender: "Male",   affiliation: "Tokyo",       formerSchool: null,    role: ["Cursed Corpse"],     grade: null,            status: "Alive" },
+  { name: "Yuta Okkotsu",    gender: "Male",   affiliation: "Tokyo",       formerSchool: null,    role: ["Sorcerer"],          grade: "Special Grade", status: "Alive" },
+  { name: "Satoru Gojo",     gender: "Male",   affiliation: "Tokyo",       formerSchool: null,    role: ["Sorcerer"],          grade: "Special Grade", status: "Dead" },
+  { name: "Suguru Geto",     gender: "Male",   affiliation: "Curses",      formerSchool: "Tokyo", role: ["Sorcerer", "Curse"], grade: "Special Grade", status: "Dead" },
+  { name: "Kento Nanami",    gender: "Male",   affiliation: "Independent", formerSchool: "Tokyo", role: ["Sorcerer"],          grade: "Grade 1",       status: "Dead" },
+  { name: "Toji Fushiguro",  gender: "Male",   affiliation: "Independent", formerSchool: null,    role: ["Non-sorcerer"],      grade: null,            status: "Dead" },
+  { name: "Mahito",          gender: "Male",   affiliation: "Curses",      formerSchool: null,    role: ["Curse"],             grade: "Special Grade", status: "Dead" },
+  { name: "Ryomen Sukuna",   gender: "Male",   affiliation: "Curses",      formerSchool: null,    role: ["Curse"],             grade: "Special Grade", status: "Dead" },
+  { name: "Mai Zenin",       gender: "Female", affiliation: "Kyoto",       formerSchool: null,    role: ["Sorcerer"],          grade: "Grade 1",       status: "Alive" }
+];
+
+// ---------- Game state ----------
+const GRADE_LEVEL = { "Grade 2": 1, "Grade 1": 2, "Special Grade": 3 };
+let target = null;
+let guesses = [];
+let solved = false;
+
+function pickTarget() {
+  return CHARACTERS[Math.floor(Math.random() * CHARACTERS.length)];
+}
+
+// ---------- Feedback logic ----------
+function sameArray(a, b) {
+  return a.length === b.length && a.every(x => b.includes(x));
+}
+
+function feedback(guess, answer) {
+  const result = {};
+
+  result.gender = guess.gender === answer.gender ? "green" : "red";
+
+  if (guess.affiliation === answer.affiliation) {
+    result.affiliation = "green";
+  } else if (
+    (guess.formerSchool && guess.formerSchool === answer.affiliation) ||
+    (answer.formerSchool && answer.formerSchool === guess.affiliation)
+  ) {
+    result.affiliation = "yellow";
+  } else {
+    result.affiliation = "red";
+  }
+
+  if (sameArray(guess.role, answer.role)) {
+    result.role = "green";
+  } else if (guess.role.some(r => answer.role.includes(r))) {
+    result.role = "yellow";
+  } else {
+    result.role = "red";
+  }
+
+  if (guess.grade === null && answer.grade === null) {
+    result.grade = { color: "green", arrow: "" };
+  } else if (guess.grade === null || answer.grade === null) {
+    result.grade = { color: "red", arrow: "" };
+  } else {
+    const g = GRADE_LEVEL[guess.grade];
+    const a = GRADE_LEVEL[answer.grade];
+    const diff = Math.abs(g - a);
+    let arrow = "";
+    if (diff > 0) arrow = a > g ? " ↑" : " ↓";
+    if (diff === 0) result.grade = { color: "green", arrow: "" };
+    else if (diff === 1) result.grade = { color: "yellow", arrow };
+    else result.grade = { color: "red", arrow };
+  }
+
+  result.status = guess.status === answer.status ? "green" : "red";
+
+  return result;
+}
+
+// ---------- Rendering ----------
+function cell(content, color, arrow = "") {
+  const div = document.createElement("div");
+  div.className = `cell ${color}`;
+  div.textContent = content;
+  if (arrow) {
+    const span = document.createElement("span");
+    span.className = "arrow";
+    span.textContent = arrow;
+    div.appendChild(span);
+  }
+  return div;
+}
+
+function renderRows() {
+  const container = document.getElementById("rows");
+  container.innerHTML = "";
+  guesses.forEach(({ character, result }) => {
+    const row = document.createElement("div");
+    row.className = "row";
+
+    const nameDiv = document.createElement("div");
+    nameDiv.className = "name-cell";
+    nameDiv.textContent = character.name;
+    row.appendChild(nameDiv);
+
+    row.appendChild(cell(character.gender, result.gender));
+    row.appendChild(cell(character.affiliation, result.affiliation));
+    row.appendChild(cell(character.role.join(" / "), result.role));
+    row.appendChild(cell(character.grade || "None", result.grade.color, result.grade.arrow.trim()));
+    row.appendChild(cell(character.status, result.status));
+
+    container.appendChild(row);
+  });
+  document.getElementById("stats").textContent =
+    `Guesses: ${guesses.length}`;
+}
+
+function populateDatalist() {
+  const list = document.getElementById("characterList");
+  list.innerHTML = "";
+  CHARACTERS.forEach(c => {
+    const opt = document.createElement("option");
+    opt.value = c.name;
+    list.appendChild(opt);
+  });
+}
+
+// ---------- Actions ----------
+function setMessage(text) {
+  document.getElementById("message").textContent = text;
+}
+
+function handleGuess(e) {
+  e.preventDefault();
+  const input = document.getElementById("guessInput");
+  const name = input.value.trim();
+  if (!name || solved) return;
+
+  const character = CHARACTERS.find(c => c.name.toLowerCase() === name.toLowerCase());
+  if (!character) {
+    setMessage("Character not found. Pick a name from the suggestions.");
+    return;
+  }
+  if (guesses.some(g => g.character.name === character.name)) {
+    setMessage("You already guessed that character.");
+    return;
+  }
+
+  setMessage("");
+  guesses.push({ character, result: feedback(character, target) });
+  renderRows();
+  input.value = "";
+
+  if (character.name === target.name) {
+    solved = true;
+    document.getElementById("winMessage").textContent =
+      `Correct! The character was ${target.name}, solved in ${guesses.length} guess${guesses.length === 1 ? "" : "es"}.`;
+  }
+}
+
+function newGame() {
+  target = pickTarget();
+  guesses = [];
+  solved = false;
+  document.getElementById("winMessage").textContent = "";
+  setMessage("");
+  document.getElementById("rows").innerHTML = "";
+  document.getElementById("stats").textContent = "";
+  document.getElementById("guessInput").value = "";
+}
+
+// ---------- Init ----------
+document.getElementById("guessForm").addEventListener("submit", handleGuess);
+document.getElementById("newGame").addEventListener("click", newGame);
+populateDatalist();
+newGame();
+</script>
+</body>
+</html>
