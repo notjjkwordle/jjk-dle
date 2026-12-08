@@ -7,50 +7,98 @@
 <style>
   * { box-sizing: border-box; }
   body {
-    margin: 0; font-family: system-ui, -apple-system, sans-serif;
-    background: #12121c; color: #eee; min-height: 100vh;
+    margin: 0; min-height: 100vh; color: #eee;
+    font-family: system-ui, -apple-system, sans-serif;
+    background:
+      radial-gradient(ellipse at top, rgba(120, 60, 200, 0.35) 0%, transparent 55%),
+      radial-gradient(ellipse at bottom right, rgba(40, 110, 230, 0.25) 0%, transparent 50%),
+      linear-gradient(180deg, #0a0816 0%, #120d26 100%);
+    background-attachment: fixed;
   }
-  header { text-align: center; padding: 24px 16px 8px; }
-  h1 { margin: 0; font-size: 2rem; color: #7c9cff; letter-spacing: 1px; }
-  .subtitle { color: #999; margin-top: 6px; font-size: 0.95rem; }
+  header { text-align: center; padding: 28px 16px 8px; }
+  h1 {
+    margin: 0; font-size: 2.4rem; letter-spacing: 2px;
+    background: linear-gradient(90deg, #6fb6ff, #b48cff, #ff6fa8);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    text-shadow: 0 0 24px rgba(160, 110, 255, 0.35);
+  }
+  .subtitle { color: #b9aed6; margin-top: 6px; font-size: 0.95rem; }
   .container { max-width: 900px; margin: 0 auto; padding: 16px; }
+
+  /* Portrait row */
+  .portraits {
+    display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin: 12px 0 20px;
+  }
+  .portrait {
+    position: relative; width: 110px; height: 140px; margin: 0; border-radius: 10px; overflow: hidden;
+    border: 1px solid rgba(160, 130, 255, 0.35);
+    box-shadow: 0 0 18px rgba(120, 80, 220, 0.25);
+    background: linear-gradient(160deg, #3b1d6e, #1b2a5e);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .portrait:hover { transform: translateY(-4px); box-shadow: 0 0 24px rgba(90, 170, 255, 0.45); }
+  .portrait img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .portrait figcaption {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 6px 4px;
+    text-align: center; font-size: 0.8rem; font-weight: 600; color: #fff;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
+  }
+  .portrait.missing img { display: none; }
+  .portrait.missing figcaption {
+    top: 0; display: flex; align-items: center; justify-content: center;
+    background: none; font-size: 0.9rem;
+  }
+  .portrait.sukuna { border-color: rgba(220, 60, 60, 0.45); }
+  .portrait.gojo { border-color: rgba(90, 170, 255, 0.55); }
+
+  /* Game UI */
   .guess-form { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
   input[type="text"] {
     flex: 1; min-width: 220px; max-width: 360px; padding: 12px 14px;
-    border-radius: 8px; border: 1px solid #333; background: #1e1e2e; color: #eee; font-size: 1rem;
+    border-radius: 8px; border: 1px solid #3a2f63; background: #1a1433; color: #eee; font-size: 1rem;
   }
+  input[type="text"]:focus { outline: none; border-color: #8f6bff; box-shadow: 0 0 0 3px rgba(143, 107, 255, 0.25); }
   button {
-    padding: 12px 20px; border: none; border-radius: 8px; background: #7c9cff;
-    color: #0b0b14; font-weight: 600; cursor: pointer; font-size: 1rem;
+    padding: 12px 20px; border: none; border-radius: 8px;
+    background: linear-gradient(90deg, #5a8dff, #8f5bff); color: #fff;
+    font-weight: 600; cursor: pointer; font-size: 1rem;
   }
-  button:hover { background: #9bb3ff; }
-  button.secondary { background: #2a2a3d; color: #ddd; }
-  button.secondary:hover { background: #363650; }
-  .message { text-align: center; min-height: 24px; margin: 12px 0; color: #ffb3b3; }
-  .win { text-align: center; font-size: 1.2rem; color: #7dff9b; margin: 12px 0; }
-  .legend { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; font-size: 0.85rem; color: #bbb; margin: 8px 0 16px; }
+  button:hover { filter: brightness(1.12); }
+  button.secondary { background: #241c42; color: #ddd; border: 1px solid #3a2f63; }
+  .message { text-align: center; min-height: 24px; margin: 12px 0; color: #ff9fb0; }
+  .win { text-align: center; font-size: 1.2rem; color: #8bffb0; margin: 12px 0; }
+  .legend {
+    display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;
+    font-size: 0.85rem; color: #b9aed6; margin: 8px 0 16px;
+  }
   .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
+  .stats { text-align: center; color: #9d93bd; font-size: 0.9rem; margin: 16px 0; }
   .grid-head, .row {
     display: grid; grid-template-columns: 1.6fr repeat(5, 1fr); gap: 6px; margin-bottom: 6px;
   }
   .grid-head div {
-    font-size: 0.75rem; text-transform: uppercase; color: #888; text-align: center; letter-spacing: 0.5px;
+    font-size: 0.75rem; text-transform: uppercase; color: #9d93bd; text-align: center; letter-spacing: 0.5px;
   }
   .name-cell {
     display: flex; align-items: center; justify-content: center; padding: 10px 6px;
-    border-radius: 6px; background: #1e1e2e; font-weight: 600; font-size: 0.9rem; text-align: center;
+    border-radius: 6px; background: #1a1433; font-weight: 600; font-size: 0.9rem; text-align: center;
   }
   .cell {
     display: flex; align-items: center; justify-content: center; text-align: center;
-    min-height: 56px; padding: 6px; border-radius: 6px; font-size: 0.85rem; font-weight: 600; color: #0b0b14;
+    min-height: 56px; padding: 6px; border-radius: 6px; font-size: 0.85rem; font-weight: 600; color: #0b0817;
   }
-  .green { background: #3fbf6a; }
-  .yellow { background: #e8c547; }
-  .red { background: #d9534f; color: #fff; }
+  .green { background: #46d17a; }
+  .yellow { background: #f0cc4f; }
+  .red { background: #e0545a; color: #fff; }
   .arrow { font-size: 1.1rem; margin-left: 4px; }
-  .stats { text-align: center; color: #888; font-size: 0.9rem; margin: 16px 0; }
   .controls { display: flex; justify-content: center; gap: 8px; margin: 12px 0 24px; }
+  .follow { text-align: center; padding: 20px 16px 28px; color: #b9aed6; font-size: 1rem; }
+  .follow strong { color: #8fb8ff; }
+
   @media (max-width: 640px) {
+    h1 { font-size: 1.9rem; }
+    .portrait { width: 80px; height: 104px; }
+    .portrait figcaption { font-size: 0.65rem; }
     .grid-head, .row { grid-template-columns: 1.3fr repeat(5, 1fr); gap: 4px; }
     .cell, .name-cell { font-size: 0.72rem; min-height: 48px; }
     .grid-head div { font-size: 0.6rem; }
@@ -64,6 +112,15 @@
 </header>
 
 <div class="container">
+  <div class="portraits">
+    <figure class="portrait"><img src="images/yuji.png" alt="Yuji Itadori" onerror="this.parentElement.classList.add('missing')"><figcaption>Yuji Itadori</figcaption></figure>
+    <figure class="portrait"><img src="images/nobara.png" alt="Nobara Kugisaki" onerror="this.parentElement.classList.add('missing')"><figcaption>Nobara Kugisaki</figcaption></figure>
+    <figure class="portrait"><img src="images/megumi.png" alt="Megumi Fushiguro" onerror="this.parentElement.classList.add('missing')"><figcaption>Megumi Fushiguro</figcaption></figure>
+    <figure class="portrait sukuna"><img src="images/sukuna.png" alt="Ryomen Sukuna" onerror="this.parentElement.classList.add('missing')"><figcaption>Ryomen Sukuna</figcaption></figure>
+    <figure class="portrait gojo"><img src="images/gojo.png" alt="Satoru Gojo" onerror="this.parentElement.classList.add('missing')"><figcaption>Satoru Gojo</figcaption></figure>
+    <figure class="portrait"><img src="images/inumaki.png" alt="Toge Inumaki" onerror="this.parentElement.classList.add('missing')"><figcaption>Toge Inumaki</figcaption></figure>
+  </div>
+
   <div class="legend">
     <span><span class="swatch green"></span>Match</span>
     <span><span class="swatch yellow"></span>Close / connected</span>
@@ -79,7 +136,6 @@
 
   <div class="message" id="message"></div>
   <div class="win" id="winMessage"></div>
-
   <div class="stats" id="stats"></div>
 
   <div class="grid-head">
@@ -95,16 +151,16 @@
   <div class="controls">
     <button type="button" class="secondary" id="newGame">New Game</button>
   </div>
+
+  <footer class="follow">Go follow me at <strong>6_.mal</strong> on Instagram 😊</footer>
 </div>
 
 <script>
 // ---------- Character data ----------
 // affiliation: "Tokyo", "Kyoto", "Curses", or "Independent"
 // formerSchool: a school the character once attended (used for yellow "connected" matches)
-// role: array of "Sorcerer", "Curse", "Cursed Corpse", "Non-sorcerer"
-// grade: "Grade 2", "Grade 1", "Special Grade", or null (no grade)
-// status: "Alive" or "Dead"
-// Verify individual grades and statuses against the JJK wiki before publishing.
+// role: array of roles; grade: a grade string or null; status: "Alive" or "Deceased"
+// Roles and grades come from jjk.guide where listed; school and some roles are from general knowledge.
 const CHARACTERS = [
   { name: "Yuji Itadori", gender: "Male", affiliation: "Tokyo", formerSchool: null, role: ["Jujutsu Sorcerer"], grade: "Special Grade", status: "Alive" },
   { name: "Megumi Fushiguro", gender: "Male", affiliation: "Tokyo", formerSchool: null, role: ["Jujutsu Sorcerer"], grade: "Grade 2", status: "Alive" },
@@ -116,9 +172,9 @@ const CHARACTERS = [
   { name: "Satoru Gojo", gender: "Male", affiliation: "Tokyo", formerSchool: null, role: ["Jujutsu Sorcerer"], grade: "Special Grade", status: "Deceased" },
   { name: "Suguru Geto", gender: "Male", affiliation: "Curses", formerSchool: "Tokyo", role: ["Curse User"], grade: "Special Grade", status: "Deceased" },
   { name: "Kento Nanami", gender: "Male", affiliation: "Independent", formerSchool: "Tokyo", role: ["Jujutsu Sorcerer"], grade: "Grade 1", status: "Deceased" },
-  { name: "Toji Fushiguro", gender: "Male", affiliation: "Independent", formerSchool: null, role: ["Curse User"], grade: null, status: "Deceased" },
+  { name: "Toji Fushiguro", gender: "Male", affiliation: "Independent", formerSchool: null, role: ["Non-Sorcerer"], grade: null, status: "Deceased" },
   { name: "Mahito", gender: "Male", affiliation: "Curses", formerSchool: null, role: ["Cursed Spirit"], grade: "Special Grade", status: "Deceased" },
-  { name: "Ryomen Sukuna", gender: "Male", affiliation: "Curses", formerSchool: null, role: ["Non-Sorcerer"], grade: "Special Grade", status: "Deceased" },
+  { name: "Ryomen Sukuna", gender: "Male", affiliation: "Curses", formerSchool: null, role: ["Curse"], grade: "Special Grade", status: "Deceased" },
   { name: "Jogo", gender: "Male", affiliation: "Curses", formerSchool: null, role: ["Cursed Spirit"], grade: "Special Grade", status: "Deceased" },
   { name: "Hanami", gender: "Male", affiliation: "Curses", formerSchool: null, role: ["Cursed Spirit"], grade: "Special Grade", status: "Deceased" },
   { name: "Choso", gender: "Male", affiliation: "Curses", formerSchool: null, role: ["Cursed Womb"], grade: "Special Grade", status: "Deceased" },
@@ -142,8 +198,13 @@ const CHARACTERS = [
   { name: "Nobuko Takada", gender: "Female", affiliation: "Independent", formerSchool: null, role: ["Non-Sorcerer"], grade: null, status: "Alive" }
 ];
 
+// ---------- Grade ladder ----------
+const GRADE_LEVEL = {
+  "Grade 4": 1, "Grade 3": 2, "Grade 2": 3, "Semi-Grade 2": 4,
+  "Grade 1": 5, "Semi-Grade 1": 6, "Special Grade 1": 7, "Special Grade": 8
+};
+
 // ---------- Game state ----------
-const GRADE_LEVEL = { "Grade 2": 1, "Grade 1": 2, "Special Grade": 3 };
 let target = null;
 let guesses = [];
 let solved = false;
@@ -158,6 +219,17 @@ function sameArray(a, b) {
 }
 
 function feedback(guess, answer) {
+  // A correct guess is green in every category
+  if (guess.name === answer.name) {
+    return {
+      gender: "green",
+      affiliation: "green",
+      role: "green",
+      grade: { color: "green", arrow: "" },
+      status: "green"
+    };
+  }
+
   const result = {};
 
   result.gender = guess.gender === answer.gender ? "green" : "red";
@@ -235,8 +307,7 @@ function renderRows() {
 
     container.appendChild(row);
   });
-  document.getElementById("stats").textContent =
-    `Guesses: ${guesses.length}`;
+  document.getElementById("stats").textContent = `Guesses: ${guesses.length}`;
 }
 
 function populateDatalist() {
