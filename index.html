@@ -25,25 +25,8 @@
   .subtitle { color: #b9aed6; margin-top: 6px; font-size: 0.95rem; }
   .container { max-width: 900px; margin: 0 auto; padding: 16px; }
 
-  /* Portrait row */
-  .portraits {
-    display: flex; justify-content: center; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin: 12px 0 20px;
-  }
-  .portrait {
-    position: relative; width: 110px; height: 140px; margin: 0; border-radius: 10px; overflow: hidden;
-    border: 1px solid rgba(160, 130, 255, 0.35);
-    box-shadow: 0 0 18px rgba(120, 80, 220, 0.25);
-    background: linear-gradient(160deg, #3b1d6e, #1b2a5e);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-  }
-  .portrait:hover { transform: translateY(-4px); box-shadow: 0 0 24px rgba(90, 170, 255, 0.45); }
-  .portrait img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
-  .portrait.missing img { display: none; }
-  .portrait.sukuna { border-color: rgba(220, 60, 60, 0.45); }
-  .portrait.gojo { border-color: rgba(90, 170, 255, 0.55); }
-
   /* Game UI */
-  .guess-form { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .guess-form { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
   input[type="text"] {
     flex: 1; min-width: 220px; max-width: 360px; padding: 12px 14px;
     border-radius: 8px; border: 1px solid #3a2f63; background: #1a1433; color: #eee; font-size: 1rem;
@@ -60,20 +43,29 @@
   .hidden { display: none !important; }
   .message { text-align: center; min-height: 24px; margin: 12px 0; color: #ff9fb0; }
   .win { text-align: center; font-size: 1.2rem; color: #8bffb0; margin: 12px 0; }
+
+  /* Initials badge shown on a correct guess */
+  .initials-pop {
+    display: none; margin: 16px auto; width: 140px; height: 140px; border-radius: 50%;
+    align-items: center; justify-content: center;
+    background: radial-gradient(circle at 30% 30%, #9b6bff, #2a1b5e);
+    border: 2px solid #b48cff; box-shadow: 0 0 40px rgba(143, 107, 255, 0.6);
+    font-size: 3rem; font-weight: 800; color: #fff; letter-spacing: 2px;
+  }
+  .initials-pop.show { display: flex; animation: pop 0.6s ease-out; }
+  @keyframes pop {
+    0% { transform: scale(0.3); opacity: 0; }
+    70% { transform: scale(1.12); opacity: 1; }
+    100% { transform: scale(1); }
+  }
+
+  /* Give up reveal */
   .reveal {
     text-align: center; margin: 12px auto; padding: 16px; max-width: 320px;
     border: 1px solid #3a2f63; border-radius: 12px; background: #1a1433;
   }
-  .reveal .face { width: 120px; margin: 0 auto 10px; border-radius: 10px; }
   .reveal p { margin: 6px 0; }
-  .face {
-    position: relative; width: 100%; aspect-ratio: 3 / 4;
-    background: linear-gradient(160deg, #3b1d6e, #1b2a5e); overflow: hidden;
-  }
-  .face img {
-    position: absolute; inset: 0; width: 100%; height: 100%;
-    object-fit: cover; object-position: top;
-  }
+
   .legend {
     display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;
     font-size: 0.85rem; color: #b9aed6; margin: 8px 0 16px;
@@ -100,11 +92,12 @@
   .arrow { font-size: 1.1rem; margin-left: 4px; }
   .controls { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 12px 0 24px; }
   .follow { text-align: center; padding: 20px 16px 28px; color: #b9aed6; font-size: 1rem; }
-  .follow strong { color: #8fb8ff; }
+  .ig-link { color: #8fb8ff; font-weight: 700; text-decoration: none; }
+  .ig-link:hover { text-decoration: underline; }
 
   @media (max-width: 640px) {
     h1 { font-size: 1.9rem; }
-    .portrait { width: 80px; height: 104px; }
+    .initials-pop { width: 110px; height: 110px; font-size: 2.2rem; }
     .grid-head, .row { grid-template-columns: 1.3fr repeat(5, 1fr); gap: 4px; }
     .cell, .name-cell { font-size: 0.72rem; min-height: 48px; }
     .grid-head div { font-size: 0.6rem; }
@@ -118,15 +111,6 @@
 </header>
 
 <div class="container">
-  <div class="portraits">
-    <figure class="portrait"><img src="images/unknown-character.png" alt="Character" onerror="this.parentElement.classList.add('missing')"></figure>
-    <figure class="portrait"><img src="images/megumi.png" alt="Megumi Fushiguro" onerror="this.parentElement.classList.add('missing')"></figure>
-    <figure class="portrait sukuna"><img src="images/sukuna.png" alt="Ryomen Sukuna" onerror="this.parentElement.classList.add('missing')"></figure>
-    <figure class="portrait gojo"><img src="images/gojo.png" alt="Satoru Gojo" onerror="this.parentElement.classList.add('missing')"></figure>
-    <figure class="portrait"><img src="images/yuji.png" alt="Yuji Itadori" onerror="this.parentElement.classList.add('missing')"></figure>
-    <figure class="portrait"><img src="images/mahito.png" alt="Mahito" onerror="this.parentElement.classList.add('missing')"></figure>
-  </div>
-
   <div class="legend">
     <span><span class="swatch green"></span>Match</span>
     <span><span class="swatch yellow"></span>Close / connected</span>
@@ -142,6 +126,7 @@
 
   <div class="message" id="message"></div>
   <div class="win" id="winMessage"></div>
+  <div class="initials-pop" id="initialsPop"></div>
   <div class="reveal hidden" id="reveal"></div>
   <div class="stats" id="stats"></div>
 
@@ -160,7 +145,9 @@
     <button type="button" class="secondary" id="newGame">New Game</button>
   </div>
 
-  <footer class="follow">Go follow me at <strong>6_.mal</strong> on Instagram 😊</footer>
+  <footer class="follow">
+    Go follow me at <a class="ig-link" href="https://www.instagram.com/6_.mal?dmpr=ZHAyNWF0MHRlbTlm&amp;utm_source=qr" target="_blank" rel="noopener noreferrer">6_.mal</a> on Instagram 😊
+  </footer>
 </div>
 
 <script>
@@ -284,21 +271,10 @@ function feedback(guess, answer) {
   return result;
 }
 
-// ---------- Faces ----------
-// Used for the answer reveal. Images go in images/ with the same names as the portraits.
-function imageSlug(name) {
-  return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-}
-
-function makeFace(character) {
-  const face = document.createElement("div");
-  face.className = "face";
-  const img = document.createElement("img");
-  img.src = `images/characters/${imageSlug(character.name)}.png`;
-  img.alt = character.name;
-  img.onerror = () => img.remove();
-  face.appendChild(img);
-  return face;
+// ---------- Initials ----------
+// "Satoru Gojo" -> "SG", "Ryomen Sukuna" -> "RS"
+function initialsOf(name) {
+  return name.split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase();
 }
 
 // ---------- Rendering ----------
@@ -360,14 +336,21 @@ function updateGiveUpButton() {
   btn.classList.toggle("hidden", !show);
 }
 
-function showAnswer(headline) {
+function showInitials() {
+  const badge = document.getElementById("initialsPop");
+  badge.textContent = initialsOf(target.name);
+  // Restart the animation each time the badge appears
+  badge.classList.remove("show");
+  void badge.offsetWidth;
+  badge.classList.add("show");
+}
+
+function showGiveUp() {
   const box = document.getElementById("reveal");
   box.innerHTML = "";
 
-  box.appendChild(makeFace(target));
-
   const title = document.createElement("p");
-  title.textContent = headline;
+  title.textContent = "You gave up. The character was:";
   box.appendChild(title);
 
   const name = document.createElement("p");
@@ -404,6 +387,7 @@ function handleGuess(e) {
     solved = true;
     document.getElementById("winMessage").textContent =
       `Correct! The character was ${target.name}, solved in ${guesses.length} guess${guesses.length === 1 ? "" : "es"}.`;
+    showInitials();
     updateGiveUpButton();
   }
 }
@@ -412,7 +396,7 @@ function giveUp() {
   if (solved) return;
   solved = true;
   document.getElementById("winMessage").textContent = "";
-  showAnswer("You gave up. The character was:");
+  showGiveUp();
   updateGiveUpButton();
 }
 
@@ -421,6 +405,9 @@ function newGame() {
   guesses = [];
   solved = false;
   document.getElementById("winMessage").textContent = "";
+  const badge = document.getElementById("initialsPop");
+  badge.classList.remove("show");
+  badge.textContent = "";
   document.getElementById("reveal").classList.add("hidden");
   document.getElementById("reveal").innerHTML = "";
   setMessage("");
