@@ -25,32 +25,22 @@
   .subtitle { color: #b9aed6; margin-top: 6px; font-size: 0.95rem; }
   .container { max-width: 900px; margin: 0 auto; padding: 16px; }
 
-  /* Character roster (faces) */
-  .roster-title { text-align: center; color: #b9aed6; font-size: 0.9rem; margin: 8px 0 12px; }
-  .roster {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-    gap: 10px; margin: 0 0 24px;
+  /* Portrait row */
+  .portraits {
+    display: flex; justify-content: center; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin: 12px 0 20px;
   }
-  .roster-card {
-    background: #1a1433; border: 1px solid #3a2f63; border-radius: 10px; overflow: hidden;
-    cursor: pointer; text-align: center; transition: transform 0.2s ease, border-color 0.2s ease;
+  .portrait {
+    position: relative; width: 110px; height: 140px; margin: 0; border-radius: 10px; overflow: hidden;
+    border: 1px solid rgba(160, 130, 255, 0.35);
+    box-shadow: 0 0 18px rgba(120, 80, 220, 0.25);
+    background: linear-gradient(160deg, #3b1d6e, #1b2a5e);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
   }
-  .roster-card:hover { transform: translateY(-3px); border-color: #8f6bff; }
-  .roster-card span {
-    display: block; padding: 6px 4px; font-size: 0.72rem; font-weight: 600; color: #eee; line-height: 1.2;
-  }
-  .face {
-    position: relative; width: 100%; aspect-ratio: 3 / 4;
-    background: linear-gradient(160deg, #3b1d6e, #1b2a5e); overflow: hidden;
-  }
-  .face .initials {
-    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-    font-size: 1.6rem; font-weight: 700; color: #b9aed6;
-  }
-  .face img {
-    position: absolute; inset: 0; width: 100%; height: 100%;
-    object-fit: cover; object-position: top;
-  }
+  .portrait:hover { transform: translateY(-4px); box-shadow: 0 0 24px rgba(90, 170, 255, 0.45); }
+  .portrait img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .portrait.missing img { display: none; }
+  .portrait.sukuna { border-color: rgba(220, 60, 60, 0.45); }
+  .portrait.gojo { border-color: rgba(90, 170, 255, 0.55); }
 
   /* Game UI */
   .guess-form { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
@@ -76,6 +66,14 @@
   }
   .reveal .face { width: 120px; margin: 0 auto 10px; border-radius: 10px; }
   .reveal p { margin: 6px 0; }
+  .face {
+    position: relative; width: 100%; aspect-ratio: 3 / 4;
+    background: linear-gradient(160deg, #3b1d6e, #1b2a5e); overflow: hidden;
+  }
+  .face img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; object-position: top;
+  }
   .legend {
     display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;
     font-size: 0.85rem; color: #b9aed6; margin: 8px 0 16px;
@@ -106,8 +104,7 @@
 
   @media (max-width: 640px) {
     h1 { font-size: 1.9rem; }
-    .roster { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
-    .roster-card span { font-size: 0.62rem; }
+    .portrait { width: 80px; height: 104px; }
     .grid-head, .row { grid-template-columns: 1.3fr repeat(5, 1fr); gap: 4px; }
     .cell, .name-cell { font-size: 0.72rem; min-height: 48px; }
     .grid-head div { font-size: 0.6rem; }
@@ -121,8 +118,14 @@
 </header>
 
 <div class="container">
-  <div class="roster-title">Click a face to fill in the guess box</div>
-  <div class="roster" id="roster"></div>
+  <div class="portraits">
+    <figure class="portrait"><img src="images/unknown-character.png" alt="Character" onerror="this.parentElement.classList.add('missing')"></figure>
+    <figure class="portrait"><img src="images/megumi.png" alt="Megumi Fushiguro" onerror="this.parentElement.classList.add('missing')"></figure>
+    <figure class="portrait sukuna"><img src="images/sukuna.png" alt="Ryomen Sukuna" onerror="this.parentElement.classList.add('missing')"></figure>
+    <figure class="portrait gojo"><img src="images/gojo.png" alt="Satoru Gojo" onerror="this.parentElement.classList.add('missing')"></figure>
+    <figure class="portrait"><img src="images/yuji.png" alt="Yuji Itadori" onerror="this.parentElement.classList.add('missing')"></figure>
+    <figure class="portrait"><img src="images/mahito.png" alt="Mahito" onerror="this.parentElement.classList.add('missing')"></figure>
+  </div>
 
   <div class="legend">
     <span><span class="swatch green"></span>Match</span>
@@ -282,32 +285,19 @@ function feedback(guess, answer) {
 }
 
 // ---------- Faces ----------
-// Images go in images/characters/ and are named from the character name,
-// e.g. "Yuji Itadori" -> images/characters/yuji-itadori.png
+// Used for the answer reveal. Images go in images/ with the same names as the portraits.
 function imageSlug(name) {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-}
-
-function initialsOf(name) {
-  return name.split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase();
 }
 
 function makeFace(character) {
   const face = document.createElement("div");
   face.className = "face";
-
-  const initials = document.createElement("div");
-  initials.className = "initials";
-  initials.textContent = initialsOf(character.name);
-  face.appendChild(initials);
-
   const img = document.createElement("img");
   img.src = `images/characters/${imageSlug(character.name)}.png`;
   img.alt = character.name;
-  // If the picture is missing, remove the broken image so the initials show
   img.onerror = () => img.remove();
   face.appendChild(img);
-
   return face;
 }
 
@@ -323,29 +313,6 @@ function cell(content, color, arrow = "") {
     div.appendChild(span);
   }
   return div;
-}
-
-function renderRoster() {
-  const roster = document.getElementById("roster");
-  roster.innerHTML = "";
-  CHARACTERS.forEach(c => {
-    const card = document.createElement("div");
-    card.className = "roster-card";
-    card.title = c.name;
-    card.appendChild(makeFace(c));
-
-    const label = document.createElement("span");
-    label.textContent = c.name;
-    card.appendChild(label);
-
-    card.addEventListener("click", () => {
-      if (solved) return;
-      const input = document.getElementById("guessInput");
-      input.value = c.name;
-      input.focus();
-    });
-    roster.appendChild(card);
-  });
 }
 
 function renderRows() {
@@ -397,8 +364,7 @@ function showAnswer(headline) {
   const box = document.getElementById("reveal");
   box.innerHTML = "";
 
-  const face = makeFace(target);
-  box.appendChild(face);
+  box.appendChild(makeFace(target));
 
   const title = document.createElement("p");
   title.textContent = headline;
@@ -468,7 +434,6 @@ function newGame() {
 document.getElementById("guessForm").addEventListener("submit", handleGuess);
 document.getElementById("giveUp").addEventListener("click", giveUp);
 document.getElementById("newGame").addEventListener("click", newGame);
-renderRoster();
 populateDatalist();
 newGame();
 </script>
